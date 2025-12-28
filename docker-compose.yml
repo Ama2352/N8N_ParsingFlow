@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  doc-parser:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: doc-parser-service
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      # Uncomment for development (hot reload)
+      - ./main.py:/app/main.py
+      - /tmp/uploads:/tmp/uploads
+
+networks:
+  default:
+    name: parser-network
